@@ -13,5 +13,6 @@
  * is strictly forbidden unless prior written permission is obtained
  * from Adobe.
  */
-export declare const isProductConfigurationValid: () => boolean | null;
-//# sourceMappingURL=isProductConfigurationValid.d.ts.map
+export declare const isProductConfigurationValid: ({ scope, }?: {
+    scope?: string;
+}) => boolean | null;

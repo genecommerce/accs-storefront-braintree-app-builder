@@ -1,4 +1,4 @@
-import { getConfigValue } from '../../../../../scripts/configs.js';
+import { getConfigValue } from '@dropins/tools/lib/aem/configs.js';
 import { fetchPlaceholders } from '../../../../../scripts/commerce.js';
 
 let request;
@@ -12,19 +12,21 @@ export default async () => {
   }
 
   const braintreeEndpoint = await getConfigValue('commerce-braintree-config-endpoint');
-  const placeholders = await fetchPlaceholders();
+  if (!braintreeEndpoint) throw new Error('Braintree is not configured for this storefront.');
+  const placeholders = await fetchPlaceholders('placeholders/checkout.json');
 
   request = fetch(braintreeEndpoint)
     .then((response) => {
       if (!response.ok) {
-        throw new Error(placeholders.Checkout.ServerError.unexpected);
+        throw new Error(placeholders.Checkout?.ServerError?.unexpected || 'Could not load payment configuration. Please try again.');
       }
 
       return response;
     })
     .then((response) => response.json())
     .catch((error) => {
-      throw new Error(error.message);
+      request = undefined;
+      throw error;
     });
 
   return request;

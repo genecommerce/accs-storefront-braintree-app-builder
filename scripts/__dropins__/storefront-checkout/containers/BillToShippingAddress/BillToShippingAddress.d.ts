@@ -14,11 +14,16 @@
  * is strictly forbidden unless prior written permission is obtained
  * from Adobe.
  *******************************************************************/
-export interface BillToShippingAddressProps {
+import { Container } from '../../../node_modules/@dropins/tools/src/lib';
+import { HTMLAttributes } from 'preact/compat';
+interface CartSyncError {
+    error: Error;
+}
+export interface BillToShippingAddressProps extends Omit<HTMLAttributes<HTMLDivElement>, 'onChange'> {
+    active?: boolean;
+    autoSync?: boolean;
+    onCartSyncError?: (error: CartSyncError) => void;
     onChange?: (checked: boolean) => void;
 }
-export declare const BillToShippingAddress: {
-    ({ hideOnEmptyCart, hideOnVirtualCart, ...props }: import('../../hocs/withConditionalRendering').ConditionalProps & BillToShippingAddressProps): import("preact").JSX.Element;
-    displayName: string;
-};
-//# sourceMappingURL=BillToShippingAddress.d.ts.map
+export declare const BillToShippingAddress: Container<BillToShippingAddressProps>;
+export {};

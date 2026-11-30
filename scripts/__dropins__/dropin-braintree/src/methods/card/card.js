@@ -1,33 +1,15 @@
-// Dropin Components
-import * as checkoutApi from '@dropins/storefront-checkout/api.js';
-import * as orderApi from '@dropins/storefront-order/api.js';
-import { events } from '@dropins/tools/event-bus.js';
+import createPaymentMethod from '../../helpers/createPaymentMethod.js';
+import getCart from '../../helpers/getCart.js';
+import getConfig from '../../helpers/getConfig.js';
+import getThreeDSecureOptions from '../../helpers/getThreeDSecureOptions.js';
 
-import {
-  loader,
-  getCart,
-  getClientToken,
-  errors,
-  getConfig,
-  orderProcessing,
-} from '../../helpers/index.js';
-
-let braintreeInstance;
-let container;
-
-/**
- * Gets the payment configuration to be passed to Braintree Web Drop In.
- *
- * @param {string} clientToken
- * @returns {Promise<object>}
- */
 const getPaymentOptions = async (clientToken) => {
   const cart = getCart();
   const { braintree_oope: braintree } = await getConfig();
 
   const options = {
     authorization: clientToken,
-    container: container.querySelector('.braintree_card'),
+    dataCollector: true,
   };
 
   if (braintree.threeds.enable) {
@@ -39,113 +21,9 @@ const getPaymentOptions = async (clientToken) => {
   return options;
 };
 
-const createBraintreeInstance = async () => {
-  if (braintreeInstance && typeof braintreeInstance.teardown === 'function') {
-    await braintreeInstance.teardown();
-  }
-
-  container.querySelector('.braintree_card').innerHTML = '';
-
-  getClientToken()
-    .then(getPaymentOptions)
-    .then(window.braintree.dropin.create)
-    .then((dropinInstance) => {
-      braintreeInstance = dropinInstance;
-    })
-    .catch((error) => {
-      errors.addError(error, container);
-    })
-    .finally(loader.removeOverlaySpinner);
-};
-
-const handler = async (ctx) => {
-  await loader.displayOverlaySpinner();
-
-  container = document.createElement('div');
-  container.innerHTML = `
-    <div class="braintree_wrapper">
-      <div class="braintree_errors"></div>
-      <div class="braintree_card"></div>
-    </div>
-  `;
-
-  ctx.replaceHTML(container);
-
-  createBraintreeInstance();
-
-  const cartChange = events.on('cart/data', () => {
-    if (!orderProcessing.getState()) {
-      createBraintreeInstance();
-    }
-  });
-
-  document.addEventListener('braintreePaymentMethodChange', ({ detail: { method } }) => {
-    if (method !== 'braintree_oope') {
-      cartChange.off();
-    }
-  });
-};
-
-const placeOrder = async (ctx) => {
-  orderProcessing.setState(true);
-  errors.removeErrors(container);
-
-  await loader.displayOverlaySpinner();
-
-  const cart = getCart();
-  const { braintree_oope: braintree } = await getConfig();
-  const paymentOptions = {};
-
-  if (braintree.threeds.enable) {
-    const {
-      billingAddress = {},
-      email,
-    } = events.lastPayload('checkout/updated') || events.lastPayload('checkout/initialized');
-
-    const formattedBillingAddress = {
-      givenName: billingAddress.firstName,
-      surname: billingAddress.lastName,
-      phoneNumber: billingAddress.telephone,
-      streetAddress: billingAddress.street[0],
-      extendedAddress: billingAddress.street[1],
-      locality: billingAddress.city,
-      region: billingAddress.region.code,
-      postalCode: billingAddress.postCode,
-      countryCodeAlpha2: billingAddress.country.value,
-    };
-
-    paymentOptions.threeDSecure = {
-      amount: cart.total.includingTax.value.toFixed(2),
-      email,
-      billingAddress: formattedBillingAddress,
-      challengeRequested: braintree.threeds.enabled,
-    };
-  }
-
-  return braintreeInstance.requestPaymentMethod(paymentOptions)
-    .then((payload) => checkoutApi.setPaymentMethod({
-      code: 'braintree_oope',
-      additional_data: [
-        {
-          key: 'payment_method_nonce',
-          value: payload.nonce,
-        },
-      ],
-    }))
-    .then(() => orderApi.placeOrder(ctx.cartId))
-    .catch((err) => {
-      braintreeInstance._mainView.setPrimaryView('card');
-
-      if (!err.name || err.name !== 'DropinError') {
-        errors.addError(err, container);
-      }
-
-      orderProcessing.setState(false);
-      loader.removeOverlaySpinner();
-    });
-};
-
-export default {
-  handler,
-  placeOrder,
-};
+export default createPaymentMethod({
+  code: 'braintree_oope',
+  wallet: false,
+  getOptions: getPaymentOptions,
+  getRequestOptions: getThreeDSecureOptions,
+});

@@ -1,19 +1,34 @@
-/* eslint-disable import/no-cycle */
 import { initializers } from '@dropins/tools/initializer.js';
-import { initialize, setFetchGraphQlHeaders } from '@dropins/storefront-cart/api.js';
+import { initialize, setEndpoint } from '@dropins/storefront-cart/api.js';
+import { getConfigValue } from '@dropins/tools/lib/aem/configs.js';
 import { initializeDropin } from './index.js';
-import { fetchPlaceholders } from '../commerce.js';
-import { getHeaders } from '../configs.js';
+import { CORE_FETCH_GRAPHQL, fetchPlaceholders } from '../commerce.js';
+
+// Instances without the Magento_SalesRuleFreeGiftGraphQl backend module must not
+// enable this, so it's opt-in per site via the commerce-free-gifts-enabled config key.
+function isFreeGiftsEnabled() {
+  const value = getConfigValue('commerce-free-gifts-enabled');
+  return value === true || (typeof value === 'string' && value.toLowerCase() === 'true');
+}
 
 await initializeDropin(async () => {
-  setFetchGraphQlHeaders((prev) => ({ ...prev, ...getHeaders('cart') }));
+  // Set Fetch GraphQL (Core)
+  setEndpoint(CORE_FETCH_GRAPHQL);
 
-  const labels = await fetchPlaceholders();
+  // Fetch placeholders
+  const labels = await fetchPlaceholders('placeholders/cart.json');
+
   const langDefinitions = {
     default: {
       ...labels,
     },
   };
 
-  return initializers.mountImmediately(initialize, { langDefinitions });
+  // Initialize cart
+  return initializers.mountImmediately(initialize, {
+    langDefinitions,
+    features: {
+      isFreeGiftsCartPriceRulesEnabled: isFreeGiftsEnabled(),
+    },
+  });
 })();

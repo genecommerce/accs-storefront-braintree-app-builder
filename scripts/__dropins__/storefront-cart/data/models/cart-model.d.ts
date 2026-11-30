@@ -105,6 +105,7 @@ export interface Item {
         senderName: string;
         message: string;
     };
+    priceTiers: PriceTier[];
     giftMessageAvailable: boolean | null;
     taxedPrice: Price;
     rowTotal: Price;
@@ -129,6 +130,7 @@ export interface Item {
     bundleOptions?: {
         [key: string]: any;
     };
+    bundleOptionsUIDs?: string[];
     selectedOptions?: {
         [key: string]: any;
     };
@@ -148,11 +150,19 @@ export interface Item {
     onlyXLeftInStock?: number | null;
     outOfStock?: boolean;
     notAvailableMessage?: string;
-    stockLevel?: String;
+    stockLevel?: string;
     discountPercentage?: number;
     savingsAmount?: Price;
     productAttributes?: Attribute[];
     fixedProductTaxes?: FixedProductTax[];
+}
+interface PriceTier {
+    quantity: number;
+    final_price: Price;
+    discount: {
+        amount_off: number;
+        percent_off: number;
+    };
 }
 interface ItemError {
     id: string;
@@ -191,4 +201,3 @@ export interface WrappingImage {
     design: string;
 }
 export {};
-//# sourceMappingURL=cart-model.d.ts.map

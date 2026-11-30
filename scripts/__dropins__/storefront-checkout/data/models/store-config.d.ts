@@ -21,11 +21,8 @@ export declare enum TaxDisplay {
 }
 export interface StoreConfig {
     defaultCountry: string;
-    isCheckoutAgreementsEnabled: boolean;
-    isGuestCheckoutEnabled: boolean;
-    isOnePageCheckoutEnabled: boolean;
+    agreementsEnabled: boolean;
     shoppingCartDisplaySetting: {
         shipping: TaxDisplay;
     };
 }
-//# sourceMappingURL=store-config.d.ts.map

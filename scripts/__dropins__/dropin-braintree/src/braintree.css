@@ -38,16 +38,9 @@
   font-family: var(--type-base-font-family);
 }
 
-.checkout__payment-methods[data-selected-payment-method="braintree_applepay_oope"] ~ .checkout__place-order,
-.checkout__payment-methods[data-selected-payment-method="braintree_googlepay_oope"] ~ .checkout__place-order,
-.checkout__payment-methods[data-selected-payment-method="braintree_paypal_oope"] ~ .checkout__place-order,
-.checkout__payment-methods[data-selected-payment-method="braintree_paypal_oope"] .braintree-options,
-.checkout__payment-methods[data-selected-payment-method="braintree_venmo_oope"] ~ .checkout__place-order {
-  display: none;
-}
 
-.checkout__payment-methods[data-selected-payment-method="braintree_paypal_oope"] .braintree-sheet--active .braintree-paypal,
-.checkout__payment-methods[data-selected-payment-method="braintree_paypal_oope"] .braintree-sheet--active .braintree-paypalCredit {
+.braintree-sheet--active .braintree-paypal,
+.braintree-sheet--active .braintree-paypalCredit {
   display: block;
 }
 

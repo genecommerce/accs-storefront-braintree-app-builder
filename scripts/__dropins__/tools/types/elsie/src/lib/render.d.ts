@@ -1,8 +1,15 @@
+/********************************************************************
+ *  Copyright 2024 Adobe
+ *  All Rights Reserved.
+ *
+ * NOTICE:  Adobe permits you to use, modify, and distribute this
+ * file in accordance with the terms of the Adobe license agreement
+ * accompanying it.
+ *******************************************************************/
 import { VNode } from 'preact';
 import { Container } from '.';
 import { Signal } from './signals';
-
-export declare const SlotQueueContext: import('preact').Context<Signal<Set<string>> | null>;
+export declare const SlotQueueContext: import("preact").Context<Signal<Set<string>> | null>;
 type RenderAPI = {
     remove: () => void;
     setProps: (cb: (prev: any) => any) => void;
@@ -25,9 +32,14 @@ export declare class Render {
      */
     render<T>(Component: Container<T>, props: T): (rootElement: HTMLElement) => Promise<RenderAPI>;
     /**
+     * Unmounts a container from a root element.
+     * @param rootElement - The root element to unmount the container from.
+     */
+    static unmount(rootElement: HTMLElement): void;
+    /**
      * UnRenders a component from a root element.
      * @param rootElement - The root element to unmount the component from.
-     * @deprecated Use `remove` method from the returned object of the `mount` method instead.
+     * @deprecated Use `remove` method from the returned object of the `mount` method instead or `unmount` method from the `Render` class.
      */
     unmount(rootElement: HTMLElement): void;
     /**
@@ -39,4 +51,3 @@ export declare class Render {
     toString<T>(Component: Container<T>, props: T, options?: T): Promise<string>;
 }
 export {};
-//# sourceMappingURL=render.d.ts.map

@@ -15,11 +15,11 @@ const addError = async (error, container) => {
   /** @type HTMLElement */
   const errorContainer = container.querySelector('.braintree_errors');
 
-  const placeholders = await fetchPlaceholders();
+  const placeholders = await fetchPlaceholders('placeholders/checkout.json');
 
   const inlineAlert = await UI.render(InLineAlert, {
-    heading: placeholders.Checkout.ServerError.title,
-    description: error.message || placeholders.Checkout.ServerError.unexpected,
+    heading: placeholders.Checkout?.ServerError?.title || 'Payment failed',
+    description: error.message || placeholders.Checkout?.ServerError?.unexpected || 'Please try again or choose another payment method.',
     icon: Icon({ source: 'PaymentError' }),
     'aria-live': 'assertive',
     role: 'alert',

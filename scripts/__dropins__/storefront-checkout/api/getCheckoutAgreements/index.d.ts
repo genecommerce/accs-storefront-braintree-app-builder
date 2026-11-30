@@ -1,5 +1,5 @@
 /********************************************************************
- * ADOBE CONFIDENTIAL:
+ * ADOBE CONFIDENTIAL
  * __________________
  *
  *  Copyright 2025   Adobe
@@ -15,4 +15,3 @@
  * from Adobe.
  *******************************************************************/
 export * from './getCheckoutAgreements';
-//# sourceMappingURL=index.d.ts.map

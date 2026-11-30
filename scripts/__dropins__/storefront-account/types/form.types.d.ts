@@ -1,8 +1,24 @@
-import { SlotProps } from '@dropins/tools/types/elsie/src/src/lib';
+/********************************************************************
+ * ADOBE CONFIDENTIAL
+ * __________________
+ *
+ *  Copyright 2024 Adobe
+ *  All Rights Reserved.
+ *
+ * NOTICE:  All information contained herein is, and remains
+ * the property of Adobe and its suppliers, if any. The intellectual
+ * and technical concepts contained herein are proprietary to Adobe
+ * and its suppliers and are protected by all applicable intellectual
+ * property laws, including trade secret and copyright laws.
+ * Dissemination of this information or reproduction of this material
+ * is strictly forbidden unless prior written permission is obtained
+ * from Adobe.
+ *******************************************************************/
+import { SlotProps } from '@dropins/tools/lib';
 import { AttributesFormModel, Country, FieldEnumList, RegionTransform } from '../data/models';
-
 export interface FieldsProps extends Omit<AttributesFormModel, 'options' | 'className'> {
     className?: string;
+    forceLabel?: boolean;
     fieldType: FieldEnumList;
     id: string;
     options: Country[];
@@ -17,11 +33,11 @@ export type FormRef = {
     isDataValid: boolean;
 };
 export interface FormProps {
-    isWaitingForResponse?: boolean;
     showSaveCheckBox?: boolean;
     saveCheckBoxAddress?: boolean;
     handleSaveCheckBoxAddress?: (event: Event) => void;
     regionOptions?: RegionTransform[] | [];
+    fieldIdPrefix?: string;
     slots?: {
         AddressFormInputs?: SlotProps<AddressFormInputsContext>;
     };
@@ -48,9 +64,9 @@ export interface FormInputsProps {
     onChange?: (event: Event) => void;
     onBlur?: (event: Event) => void;
     onFocus?: (event: Event) => void;
+    fieldIdPrefix?: string;
     slots?: {
         [key: string]: SlotProps;
     };
 }
 export {};
-//# sourceMappingURL=form.types.d.ts.map

@@ -19,6 +19,11 @@ export * from './types';
 export * from './slot';
 export * from './vcomponent';
 export * from './image-params-keymap';
+export * from './locale-config';
 export * from './is-number';
 export * from './deviceUtils';
-//# sourceMappingURL=index.d.ts.map
+export * from './get-path-value';
+export * from './get-cookie';
+export * from './get-price-formatter';
+export * from './format-calendar-date';
+export * from './sanitize-html';

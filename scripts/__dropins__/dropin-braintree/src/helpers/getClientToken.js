@@ -8,9 +8,9 @@ export default async () => {
   const config = await getConfig();
 
   if (!config.clientToken) {
-    const placeholders = await fetchPlaceholders();
+    const placeholders = await fetchPlaceholders('placeholders/checkout.json');
 
-    throw new Error(placeholders.Checkout.ServerError.unexpected);
+    throw new Error(placeholders.Checkout?.ServerError?.unexpected || 'Payment configuration is unavailable. Please try again.');
   }
 
   return config.clientToken;

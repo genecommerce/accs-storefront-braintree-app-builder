@@ -1,11 +1,18 @@
+/********************************************************************
+ *  Copyright 2024 Adobe
+ *  All Rights Reserved.
+ *
+ * NOTICE:  Adobe permits you to use, modify, and distribute this
+ * file in accordance with the terms of the Adobe license agreement
+ * accompanying it.
+ *******************************************************************/
 import { FunctionComponent } from 'preact';
 import { SVGProps } from 'preact/compat';
-
-export type IconType = keyof typeof import('@adobe-commerce/elsie/icons');
+export type IconType = keyof typeof import('../../icons');
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'size'> {
-    source: FunctionComponent<SVGProps<SVGSVGElement> & {
+    source?: FunctionComponent<SVGProps<SVGSVGElement> & {
         title?: string;
-    }> | IconType;
+    }> | IconType | string;
     size?: '12' | '16' | '24' | '32' | '64' | '80';
     stroke?: '1' | '2' | '3' | '4';
     className?: string;
@@ -15,4 +22,3 @@ export type IconNode = FunctionComponent<SVGProps<SVGSVGElement> & {
     title?: string;
 }>;
 export declare function Icon({ source: Source, size, stroke, viewBox, className, ...props }: IconProps): import("preact").JSX.Element;
-//# sourceMappingURL=Icon.d.ts.map

@@ -1,47 +1,49 @@
-import * as orderApi from '@dropins/storefront-order/api.js';
-import { events } from '@dropins/tools/event-bus.js';
-import * as checkoutApi from '@dropins/storefront-checkout/api.js';
+import createPaymentMethod from '../../helpers/createPaymentMethod.js';
+import getCart from '../../helpers/getCart.js';
+import getConfig from '../../helpers/getConfig.js';
 
-import {
-  loader,
-  getCart,
-  getClientToken,
-  getConfig,
-  errors,
-  orderProcessing,
-} from '../../helpers/index.js';
+const loadApplePaySdk = () => {
+  if (window.customElements?.get('apple-pay-button')) {
+    return Promise.resolve();
+  }
 
-let braintreeInstance;
-let container;
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
 
-const attachEventListeners = (instance) => {
-  instance.on('changeActiveView', ({ newViewId }) => {
-    if (newViewId === 'methods') {
-      /** @type HTMLElement */
-      const submit = document.querySelector('.checkout-place-order__button');
-      if (submit) {
-        submit.click();
-      }
-    }
+    script.src = 'https://applepay.cdn-apple.com/jsapi/v1.3.3/apple-pay-sdk.js';
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Unable to load Apple Pay.'));
+    document.head.appendChild(script);
   });
 };
 
-/**
- * Gets the payment configuration to be passed to Braintree Web Drop In.
- *
- * @param {string} clientToken
- * @returns {Promise<object>}
- */
+const canApplePayMakePayments = () => {
+  try {
+    const canMakePayments = window.ApplePaySession?.canMakePayments?.();
+
+    if (!canMakePayments) {
+      throw new Error();
+    }
+  } catch (error) {
+    console.warn(error);
+    throw new Error('You are unable to make payments through Apple Pay, please try an alternative payment method.');
+  }
+};
+
 const getPaymentOptions = async (clientToken) => {
+  await loadApplePaySdk();
+  canApplePayMakePayments();
   const cart = getCart();
   const { braintree_applepay_oope: braintreeApplePay } = await getConfig();
 
+  if (!braintreeApplePay.merchantName?.trim()) throw new Error('Configure the Apple Pay merchant name before using this method.');
+
   const options = {
     authorization: clientToken,
-    container: container.querySelector('.braintree_applepay'),
     card: false,
+    dataCollector: true,
     applePay: {
-      buttonStyle: braintreeApplePay.buttonStyle,
+      buttonStyle: braintreeApplePay.buttonStyle || 'black',
       displayName: braintreeApplePay.merchantName,
       paymentRequest: {
         total: {
@@ -55,92 +57,8 @@ const getPaymentOptions = async (clientToken) => {
   return options;
 };
 
-const createBraintreeInstance = async (handleValidation) => {
-  if (braintreeInstance && typeof braintreeInstance.teardown === 'function') {
-    await braintreeInstance.teardown();
-  }
-
-  container.querySelector('.braintree_applepay').innerHTML = '';
-
-  getClientToken()
-    .then(getPaymentOptions)
-    .then(window.braintree.dropin.create)
-    .then((dropinInstance) => {
-      braintreeInstance = dropinInstance;
-
-      const originalApplePay = braintreeInstance._mainView._views.applePay.buttonDiv.onclick
-        .bind(braintreeInstance._mainView._views.applePay);
-
-      braintreeInstance._mainView._views.applePay.buttonDiv.onclick = (event) => {
-        if (!handleValidation()) {
-          return false;
-        }
-
-        return originalApplePay(event);
-      };
-
-      attachEventListeners(dropinInstance);
-    })
-    .catch((error) => {
-      errors.addError(error, container);
-    })
-    .finally(loader.removeOverlaySpinner);
-};
-
-const handler = async (ctx, handleValidation) => {
-  await loader.displayOverlaySpinner();
-
-  container = document.createElement('div');
-  container.innerHTML = `
-    <div class="braintree_wrapper">
-      <div class="braintree_errors"></div>
-      <div class="braintree_applepay"></div>
-    </div>
-  `;
-
-  ctx.replaceHTML(container);
-
-  createBraintreeInstance(handleValidation);
-
-  const cartChange = events.on('cart/data', () => {
-    if (!orderProcessing.getState()) {
-      createBraintreeInstance(handleValidation);
-    }
-  });
-
-  document.addEventListener('braintreePaymentMethodChange', ({ detail: { method } }) => {
-    if (method !== 'braintree_applepay_oope') {
-      cartChange.off();
-    }
-  });
-};
-
-const placeOrder = async (ctx) => {
-  orderProcessing.setState(true);
-  errors.removeErrors(container);
-
-  await loader.displayOverlaySpinner();
-
-  return braintreeInstance.requestPaymentMethod()
-    .then((payload) => checkoutApi.setPaymentMethod({
-      code: 'braintree_applepay_oope',
-      additional_data: [
-        {
-          key: 'payment_method_nonce',
-          value: payload.nonce,
-        },
-      ],
-    }))
-    .then(() => orderApi.placeOrder(ctx.cartId))
-    .catch((err) => {
-      braintreeInstance._mainView.setPrimaryView('applePay');
-      errors.addError(err, container);
-      orderProcessing.setState(false);
-      loader.removeOverlaySpinner();
-    });
-};
-
-export default {
-  handler,
-  placeOrder,
-};
+export default createPaymentMethod({
+  code: 'braintree_applepay_oope',
+  wallet: true,
+  getOptions: getPaymentOptions,
+});

@@ -75,10 +75,16 @@ export type ShoppingCartItem = {
     id: string;
     prices: {
         price: Price;
+        discount?: Price;
     };
     product: Product;
     configurableOptions?: Array<ConfigurableOption>;
+    bundleOptions?: Array<BundleOption>;
+    customizableOptions?: Array<CustomizableOption>;
     quantity: number;
+    selectedOptions?: {
+        [key: string]: any;
+    };
 };
 export type ConfigurableOption = {
     id: number;
@@ -86,4 +92,15 @@ export type ConfigurableOption = {
     valueId: number;
     valueLabel: string;
 };
-//# sourceMappingURL=acdl-models.d.ts.map
+export type BundleOption = {
+    id: string;
+    optionLabel: string;
+    valueId: number;
+    valueLabel: string;
+};
+export type CustomizableOption = {
+    id: string;
+    optionLabel: string;
+    valueId: number;
+    valueLabel: string;
+};

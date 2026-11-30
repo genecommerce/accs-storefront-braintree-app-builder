@@ -31,4 +31,5 @@ export * from './requestReturn';
 export * from './requestGuestReturn';
 export * from './confirmGuestReturn';
 export * from './confirmCancelOrder';
-//# sourceMappingURL=index.d.ts.map
+export * from './setPaymentMethodAndPlaceOrder';
+export * from './placeNegotiableQuoteOrder';

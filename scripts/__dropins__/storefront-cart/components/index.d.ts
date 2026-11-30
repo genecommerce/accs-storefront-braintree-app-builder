@@ -23,4 +23,4 @@ export * from './OrderSummary';
 export * from './Coupons';
 export * from './OrderSummaryLine';
 export * from './GiftOptions';
-//# sourceMappingURL=index.d.ts.map
+export * from './CartSummaryTable';

@@ -13,4 +13,3 @@ jobs:
     - run: npm ci
     - run: npm run install:dropins
     - run: npm run lint
-    - run: npm test

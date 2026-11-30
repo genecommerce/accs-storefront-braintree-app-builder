@@ -1,8 +1,6 @@
-import { getConfigValue } from '@dropins/tools/lib/aem/configs.js';
 import { events } from '@dropins/tools/event-bus.js';
 import { initializers } from '@dropins/tools/initializer.js';
 import { initialize, setEndpoint } from '@dropins/storefront-order/api.js';
-import configureLegacyOrderSchema from '../order-schema-compatibility.js';
 import { initializeDropin } from './index.js';
 import {
   CORE_FETCH_GRAPHQL,
@@ -23,10 +21,6 @@ import {
 } from '../commerce.js';
 
 await initializeDropin(async () => {
-  if (getConfigValue('commerce-legacy-order-schema') === true) {
-    configureLegacyOrderSchema(CORE_FETCH_GRAPHQL);
-  }
-
   // Set Fetch GraphQL (Core)
   setEndpoint(CORE_FETCH_GRAPHQL);
 

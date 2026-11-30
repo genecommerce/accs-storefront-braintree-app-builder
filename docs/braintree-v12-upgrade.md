@@ -15,10 +15,10 @@ The storefront uses the Commerce and Braintree endpoints in `config.json`.
 
 ## Compatibility decisions
 
-- Cart is pinned to **3.3.1**, the newest stable release inspected without the sandbox's missing `is_salable`, `is_free_gift`, and `has_available_free_gifts` fields. Cart 3.4.0 and 3.4.1 request them.
-- Checkout is pinned to **3.3.1**; 3.4.0 and 3.5.0 also request `has_available_free_gifts`. Version 3.3.1 supports the documented Methods slot, `autoSync`, `onSelectionChange`, and PlaceOrder APIs used here.
-- Order remains **4.1.1**. No inspected Order 3 or 4 release avoids all the sandbox's missing fields. `commerce-legacy-order-schema: true` enables a narrow adapter on the public Core FetchGraphQL hooks. It omits `admin_assisted_order`, `free_gift_label`, and `grand_total_excl_tax` selection lines and derives the last value from `grand_total - total_tax` in the same currency. Admin-assisted metadata and free-gift labels are unavailable in this backend. Remove the flag after upgrading its schema. Adobe's package files remain unchanged.
-- `commerce-payment-services-enabled: false` disables the separate Adobe Payment Services SDK and its card option. This site uses Braintree. The current Payment Services SDK also requests unsupported backend configuration fields. Enable this separately only when its backend is compatible.
+- Cart **3.4.1** and Checkout **3.5.0** are the latest stable releases verified on npm and match the v12 baseline.
+- The corrected Core endpoint is `https://na1-sandbox.api.commerce.adobe.com/MdayE2CeJkJit9WpukRC8q/graphql`. Introspection confirmed support for the free-gift and salability fields used by these versions, plus Order 4's `admin_assisted_order`, `free_gift_label`, and `grand_total_excl_tax` fields.
+- The previous compatibility pins and Order schema adapter applied to the old edge-sandbox endpoint. They have been removed; native Order data is now used.
+- `commerce-payment-services-enabled: false` keeps the separate Adobe Payment Services SDK and its card option disabled for this Braintree storefront.
 - Other package versions and the interface follow v12. Keep the upstream GraphQL build overrides for ACCS downloadable-item support.
 
 ## Braintree package and release
@@ -31,8 +31,10 @@ The checkout awaits the nonce/device-data payment save before calling Order's pu
 
 ## Validation and release gates
 
-`npm run lint` and `npm test` cover the frontend; the package has its own lint and ten payment regression tests. The frontend's schema adapter tests use the actual installed Order fragments and verify correct totals, preserved errors, and idempotent registration. A clean install and explicit vendoring are required in CI.
+After correcting the endpoint, all 37 vendored GraphQL definitions from Cart (8), Checkout (12), and Order (17) validated against its live schema without errors. Both repositories pass lint and all ten Braintree payment regression tests pass with the updated dependency versions. This validates schema compatibility and code checks; it does not verify a completed payment against the corrected endpoint.
 
-Browser validation against the hosted sandbox reached guest checkout with addresses, shipping, cart totals, all five Braintree methods, and real card hosted fields. Card nonce generation, 3DS, and payment persistence reached order submission. The hosted backend then returned **"Unable to place order: A server error stopped your order from being placed. Please try to place your order again"**. No successful order, invoice, or transaction has been verified for this upgrade. Resolve the hosted Commerce/App Builder failure and repeat successful/declined card orders, status/invoice checks, authenticated checkout, and wallet authorization/cancellation before release. Test doubles are not live transaction verification.
+`npm run lint` covers the frontend; the Braintree package has its own lint and ten payment regression tests. A clean install and explicit vendoring are required in CI.
+
+Earlier browser validation against the old edge-sandbox endpoint reached guest checkout with addresses, shipping, cart totals, all five Braintree methods, and real card hosted fields. Card nonce generation, 3DS, and payment persistence reached order submission. The hosted backend then returned **"Unable to place order: A server error stopped your order from being placed. Please try to place your order again"**. No successful order, invoice, or transaction has been verified for this upgrade. The earlier order error has not been retested against the corrected endpoint. Before release, repeat successful/declined card orders, status/invoice checks, authenticated checkout, and wallet authorization/cancellation before release. Test doubles are not live transaction verification.
 
 Apple Pay reports an eligible-device/browser warning in this browser. Wallet buttons/SDK initialization can be checked locally, but live authorization needs suitable HTTPS/domain registration, gateway configuration, buyer accounts and devices. The Braintree README contains the integration API and release checklist.

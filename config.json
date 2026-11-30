@@ -1,8 +1,8 @@
 {
   "public": {
     "default": {
-      "commerce-core-endpoint": "https://edge-sandbox-graph.adobe.io/api/a1ec6ca3-eca3-463d-a71c-84af3a559d21/graphql",
-      "commerce-endpoint": "https://edge-sandbox-graph.adobe.io/api/a1ec6ca3-eca3-463d-a71c-84af3a559d21/graphql",
+      "commerce-core-endpoint": "https://na1-sandbox.api.commerce.adobe.com/MdayE2CeJkJit9WpukRC8q/graphql",
+      "commerce-endpoint": "https://na1-sandbox.api.commerce.adobe.com/MdayE2CeJkJit9WpukRC8q/graphql",
       "headers": {
         "cs": {
           "Magento-Customer-Group": "b6589fc6ab0dc82cf12099d1c2d40ab994e8410c",
@@ -28,8 +28,7 @@
         "website-name": "Main Website"
       },
       "commerce-braintree-config-endpoint": "https://3646645-687coffeecardinal-stage.adobeio-static.net/api/v1/web/braintree/config",
-      "commerce-payment-services-enabled": false,
-      "commerce-legacy-order-schema": true
+      "commerce-payment-services-enabled": false
     }
   }
 }

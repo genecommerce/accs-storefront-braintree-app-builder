@@ -1,3 +1,7 @@
+/* SDK teardown removes its shared stylesheet when another method is initializing.
+   Keep the matching SDK styles loaded independently of that lifecycle. */
+@import url('https://js.braintreegateway.com/web/dropin/1.48.0/css/dropin.min.css');
+
 .braintree-heading,
 .braintree-placeholder,
 .braintree-sheet__header,
@@ -56,6 +60,6 @@
   z-index: 1;
 }
 
-.braintree-upper-container:before {
+.braintree-upper-container::before {
   background-color: transparent;
 }

@@ -5,6 +5,10 @@
   display: none;
 }
 
+.braintree-show-options .braintree-options {
+  display: none;
+}
+
 .braintree-sheet {
   border: none;
 }
@@ -50,4 +54,8 @@
 
 .braintree-upper-container {
   z-index: 1;
+}
+
+.braintree-upper-container:before {
+  background-color: transparent;
 }

@@ -14,6 +14,7 @@ export default function createPaymentMethod({
   let active = false;
   let processing = false;
   let generation = 0;
+  let renderGeneration = 0;
   let subscriptions = [];
   let options;
   let refresh = Promise.resolve();
@@ -21,6 +22,7 @@ export default function createPaymentMethod({
   const dispose = async () => {
     active = false;
     generation += 1;
+    renderGeneration += 1;
     subscriptions.forEach((subscription) => subscription.off());
     subscriptions = [];
     const previous = instance;
@@ -30,41 +32,54 @@ export default function createPaymentMethod({
 
   const initialize = async () => {
     if (!active || processing) return;
+    const render = renderGeneration;
+    const target = container;
+    const integration = options;
     generation += 1;
     const current = generation;
     const previous = instance;
     instance = undefined;
     if (previous) await previous.teardown();
-    if (!active || current !== generation) return;
+    if (!active || render !== renderGeneration || current !== generation) return;
     const paymentOptions = await getOptions(await getClientToken());
+    if (!active || render !== renderGeneration || current !== generation) return;
     const created = await window.braintree.dropin.create({
       ...paymentOptions,
-      container: container.querySelector('.braintree_payment'),
+      container: target.querySelector('.braintree_payment'),
       dataCollector: true,
     });
-    if (!active || current !== generation) {
+    if (!active || render !== renderGeneration || current !== generation) {
       await created.teardown();
       return;
     }
     instance = created;
     if (wallet) {
       instance.on('paymentMethodRequestable', ({ paymentMethodIsSelected }) => {
-        if (active && !processing && paymentMethodIsSelected) {
-          options.submit({ code }).catch(() => {});
+        if (active && render === renderGeneration && instance === created
+          && !processing && paymentMethodIsSelected) {
+          integration.submit({ code }).catch(() => {});
         }
       });
     }
   };
 
   const scheduleRefresh = () => {
-    refresh = refresh.then(initialize).catch(async (error) => {
-      if (active) await errors.addError(error, container);
-    });
+    const render = renderGeneration;
+    const target = container;
+    refresh = refresh.then(() => (render === renderGeneration ? initialize() : undefined))
+      .catch(async (error) => {
+        if (active && render === renderGeneration) await errors.addError(error, target);
+      });
     return refresh;
   };
 
   const handler = async (ctx, integration) => {
-    await dispose();
+    const teardown = dispose();
+    const render = renderGeneration;
+    await teardown;
+    if (render !== renderGeneration) return;
+    // A detached SDK can remain pending; a fresh render must not share its queue.
+    refresh = Promise.resolve();
     options = integration;
     active = true;
     container = document.createElement('div');

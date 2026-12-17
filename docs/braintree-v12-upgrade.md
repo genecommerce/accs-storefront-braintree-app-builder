@@ -13,6 +13,19 @@ npm run install:dropins
 
 The storefront uses the Commerce and Braintree endpoints in `config.json`.
 
+## Local Braintree config proxy
+
+Run `npm start` to serve the storefront on <http://localhost:3000> with an internal AEM server on port 3001. The local server rewrites the served `/config.json` so the Braintree config endpoint is `/__local-braintree/config`. It forwards that request to the HTTPS endpoint in the repository's `config.json`, preserving `baseCurrency` and existing endpoint parameters. Requests contain no forwarded browser cookies or authorization headers. The server binds to loopback and accepts only GET for the payment route.
+
+The repository configuration keeps its hosted endpoint. The local proxy tooling is excluded from EDS deployment by `.hlxignore`. `npm run start:aem` runs the standard AEM CLI without the proxy. `LOCAL_STOREFRONT_PORT` can change the public port; AEM uses the next port.
+
+If an existing browser tab still uses the remote config URL, clear just its cached storefront configuration once and reload:
+
+```js
+sessionStorage.removeItem('config');
+location.reload();
+```
+
 ## Compatibility decisions
 
 - Cart **3.4.1** and Checkout **3.5.0** are the latest stable releases verified on npm and match the v12 baseline.

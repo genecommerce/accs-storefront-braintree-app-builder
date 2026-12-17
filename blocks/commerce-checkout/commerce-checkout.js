@@ -193,6 +193,7 @@ export default async function decorate(block) {
 
   braintree = await initializeBraintree({
     validate: handleValidation,
+    getPlaceOrderLabel: () => $placeOrder.querySelector('button')?.textContent.trim(),
     submit: async ({ code }) => {
       if (!(await handleValidation())) return;
       const cart = events.lastPayload('checkout/updated') || events.lastPayload('checkout/initialized');

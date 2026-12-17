@@ -7,7 +7,7 @@ import getPaymentAdditionalData from './getPaymentAdditionalData.js';
 
 /** Own one rendered payment method and its subscriptions. */
 export default function createPaymentMethod({
-  code, wallet, getOptions, getRequestOptions,
+  code, wallet, getOptions, getRequestOptions, mount,
 }) {
   let instance;
   let container;
@@ -95,7 +95,6 @@ export default function createPaymentMethod({
     }
     ctx.replaceHTML(container);
     subscriptions = [
-      events.on('cart/data', scheduleRefresh),
       events.on('braintree/selection', ({ code: selected }) => {
         if (selected !== code) dispose().catch(console.error);
       }),
@@ -104,7 +103,12 @@ export default function createPaymentMethod({
     ];
     // The host mounts the slot after this renderer returns. Awaiting the SDK
     // here would leave its hosted-field iframes detached and unable to load.
-    scheduleRefresh();
+    if (mount) {
+      instance = mount(container.querySelector('.braintree_payment'), integration);
+    } else {
+      subscriptions.push(events.on('cart/data', scheduleRefresh));
+      scheduleRefresh();
+    }
   };
 
   const placeOrder = async ({ cartId }) => {
@@ -115,18 +119,25 @@ export default function createPaymentMethod({
       throw error;
     }
     const current = instance;
+    const target = container;
+    const isCurrent = () => active && target.isConnected && instance === current
+      && options.isSelected();
     processing = true;
     errors.removeErrors(container);
     try {
       const requestOptions = getRequestOptions ? await getRequestOptions() : {};
       const payload = await current.requestPaymentMethod(requestOptions);
+      if (mount && !isCurrent()) return;
       await checkoutApi.setPaymentMethod({
         code, additional_data: getPaymentAdditionalData(payload),
       });
+      if (mount && !isCurrent()) return;
+      payload.assertAuthorized?.();
       await orderApi.placeOrder(cartId);
     } catch (error) {
+      if (mount && !isCurrent()) return;
       current.clearSelectedPaymentMethod();
-      await errors.addError(error, container);
+      await errors.addError(error, target);
       throw error;
     } finally {
       processing = false;

@@ -24,8 +24,6 @@ export default async function getThreeDSecureOptions() {
       amount: cart.total.includingTax.value.toFixed(2),
       email: checkout?.email,
       billingAddress,
-      challengeRequested: card.threeds.always_request
-        || cart.total.includingTax.value >= Number(card.threeds.threshold),
     },
   };
 }

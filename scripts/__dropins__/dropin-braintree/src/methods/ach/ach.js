@@ -14,34 +14,52 @@ const checkoutBillingAddress = () => (
   events.lastPayload('checkout/updated') || events.lastPayload('checkout/initialized')
 )?.billingAddress;
 
+// Match Checkout's drop-in field markup while keeping the ACH inputs native.
+const inputField = (name, label, { placeholder = label, attributes = '', hidden = false } = {}) => `
+  <div class="dropin-field braintree-ach__field" ${hidden ? 'hidden' : ''}>
+    <div class="dropin-field__content">
+      <div class="dropin-input-container dropin-input-container--primary dropin-input-container--floating">
+        <div class="dropin-input-label-container">
+          <input id="braintree-ach-${name}" name="${name}" placeholder="${placeholder}"
+                 class="dropin-input dropin-input--medium dropin-input--primary dropin-input--floating"
+                 autocomplete="off" required ${attributes} ${hidden ? 'disabled' : ''}>
+          <label for="braintree-ach-${name}" class="dropin-input__label--floating">${label} *</label>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+const selectField = (name, label, options) => `
+  <div class="dropin-field braintree-ach__field">
+    <div class="dropin-field__content">
+      <div class="dropin-picker dropin-picker__medium dropin-picker__floating dropin-picker__selected">
+        <select id="braintree-ach-${name}" name="${name}"
+                class="dropin-picker__select dropin-picker__select--primary dropin-picker__select--medium dropin-picker__select--floating">
+          ${options.map(([value, text]) => `<option class="dropin-picker__option" value="${value}">${text}</option>`).join('')}
+        </select>
+        <img src="/icons/chevron-down.svg" class="dropin-picker__chevronDown" alt="">
+        <label for="braintree-ach-${name}" class="dropin-picker__floatingLabel">${label}</label>
+      </div>
+    </div>
+  </div>`;
+
 function mount(container, { getPlaceOrderLabel, isSelected }) {
   container.innerHTML = `
     <fieldset class="braintree-ach" disabled>
-      <legend>US bank account</legend>
-      <label>Bank name <input name="bankName" autocomplete="off" required></label>
-      <label>Routing number
-        <input name="routingNumber" inputmode="numeric" pattern="[0-9]{9}"
-               maxlength="9" autocomplete="off" required>
-      </label>
-      <label>Account number
-        <input type="password" name="accountNumber" inputmode="numeric"
-               pattern="[0-9]+" autocomplete="off" required>
-      </label>
-      <label>Account type
-        <select name="accountType">
-          <option value="checking">Checking</option>
-          <option value="savings">Savings</option>
-        </select>
-      </label>
-      <label>Account ownership
-        <select name="ownershipType">
-          <option value="personal">Personal</option>
-          <option value="business">Business</option>
-        </select>
-      </label>
-      <label>Account holder first name <input name="firstName" autocomplete="off" required></label>
-      <label>Account holder last name <input name="lastName" autocomplete="off" required></label>
-      <label hidden>Business name <input name="businessName" autocomplete="off" required disabled></label>
+      ${inputField('bankName', 'Bank name')}
+      ${inputField('routingNumber', 'Routing number', {
+    placeholder: '011000015',
+    attributes: 'inputmode="numeric" pattern="[0-9]{9}" maxlength="9"',
+  })}
+      ${inputField('accountNumber', 'Account number', {
+    placeholder: '1000000000',
+    attributes: 'type="password" inputmode="numeric" pattern="[0-9]+"',
+  })}
+      ${selectField('accountType', 'Account type', [['checking', 'Checking'], ['savings', 'Savings']])}
+      ${selectField('ownershipType', 'Account ownership', [['personal', 'Personal'], ['business', 'Business']])}
+      ${inputField('firstName', 'Account holder first name', { placeholder: 'Joe' })}
+      ${inputField('lastName', 'Account holder last name', { placeholder: 'Bloggs' })}
+      ${inputField('businessName', 'Business name', { hidden: true })}
       <p class="braintree-ach__mandate"></p>
       <label class="braintree-ach__consent">
         <input type="checkbox" name="consent" required> I authorize this ACH debit.
@@ -129,7 +147,7 @@ function mount(container, { getPlaceOrderLabel, isSelected }) {
       ['firstName', 'lastName', 'businessName'].forEach((name) => {
         const field = fields[name];
         field.disabled = personal === (name === 'businessName');
-        field.closest('label').hidden = field.disabled;
+        field.closest('.braintree-ach__field').hidden = field.disabled;
         if (field.disabled) field.value = '';
       });
     }
